@@ -22,16 +22,22 @@ canvas.on{opacity:1}
 #row{display:flex;justify-content:space-between;gap:12px;margin-top:14px;font-variant-numeric:tabular-nums}
 #money{color:#ffd23e;white-space:nowrap}
 #num{opacity:.85;font-weight:700}
+#app{display:none;margin:0 0 20px;padding:12px 18px;border-radius:16px;background:#ffb52e;color:#1a1022;box-shadow:0 0 0 3px #1a1022,0 6px 0 #1a1022;text-decoration:none;font-size:18px;touch-action:manipulation}
+#app small{display:block;font-size:14px;font-weight:700;opacity:.8}
+.droid #app{display:block}
 @media (prefers-reduced-motion:reduce){#sp img,#way svg,#bar{transition:none}}
 #no{position:fixed;inset:0;display:none;place-items:center;color:#ffe9c4;font:600 18px system-ui;text-align:center;padding:32px}
 #pad{position:fixed;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);visibility:hidden}
 </style></head><body>
-<canvas id="canvas" tabindex="0"></canvas><div id="sp" role="progressbar" aria-label="Loading"><div id="card"><div id="tip"></div><div id="way"><div id="bar"></div></div><div id="row"><span><span id="what">Loading the streets</span> <span id="num"></span></span><span id="money">0,00 €</span></div></div></div><div id="no">This browser has no WebGL 2.</div><div id="pad"></div>
+<canvas id="canvas" tabindex="0"></canvas><div id="sp" role="progressbar" aria-label="Loading"><div id="card"><a id="app">Get the Android app<small>Smoother than in the browser. 88 MB</small></a><div id="tip"></div><div id="way"><div id="bar"></div></div><div id="row"><span><span id="what">Loading the streets</span> <span id="num"></span></span><span id="money">0,00 €</span></div></div></div><div id="no">This browser has no WebGL 2.</div><div id="pad"></div>
 <script>
 const cv=document.getElementById('canvas'),pad=document.getElementById('pad');let R=1,Q=1,up=false,box;
 // the real rate of the screen, measured while the page still has nothing to draw: middle value of the last 40 refreshes, in seconds
 {let l=0;const d=[];requestAnimationFrame(function f(t){if(up)return;if(l&&t-l<60){d.push(t-l);if(d.length>40)d.shift();if(d.length>8)window.scr=[...d].sort((a,b)=>a-b)[d.length>>1]/1000}l=t;requestAnimationFrame(f)})}
 window.gameSize=()=>{box=cv.getBoundingClientRect();R=Math.min(window.devicePixelRatio||1,2,Math.sqrt(2.2e6/(box.width*box.height)))*Q;const w=Math.round(box.width*R),h=Math.round(box.height*R);if(cv.width!==w)cv.width=w;if(cv.height!==h)cv.height=h;const s=getComputedStyle(pad);Module._webSize(w,h,R,parseFloat(s.paddingTop)*R||0,parseFloat(s.paddingBottom)*R||0)};
+// Android only: the app plays smoother than any browser. The file belongs to the newest release
+const APK='https://github.com/punitvthakkar/parkloop/releases/latest/download/parkloop.apk';window.droid=/Android/i.test(navigator.userAgent);if(window.droid)document.documentElement.classList.add('droid');
+window.webApp=()=>{location.href=APK};document.getElementById('app').href=APK;const onApp=e=>e.target&&e.target.closest&&e.target.closest('#app');
 window.webQuality=q=>{Q=q;gameSize()};
 window.webCopy=t=>{const old=()=>{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove();cv.focus()};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).catch(old);else old()};
 if(location.protocol!=='file:'){const u=location.origin+location.pathname.replace(/[^/]*$/,''),l=document.createElement('link');l.rel='manifest';l.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify({name:'ParkLoop',short_name:'ParkLoop',id:u,start_url:u,scope:u,display:'fullscreen',orientation:'portrait',background_color:'#14100c',theme_color:'#14100c',icons:[{src:u+'icon.png',sizes:'512x512',type:'image/png',purpose:'any maskable'}]}));document.head.append(l)}
@@ -52,11 +58,11 @@ var Module={canvas:cv,setStatus(t){const m=/\((\d+)\/(\d+)\)/.exec(t);if(!m||!sp
 addEventListener('resize',()=>up&&gameSize());
 let id=null;const T=(k,e)=>Module._webTouch(k,(e.clientX-box.left)*R,(e.clientY-box.top)*R,e.timeStamp/1000);
 document.body.style.touchAction='none';
-addEventListener('pointerdown',e=>{if(!up||id!==null)return;id=e.pointerId;try{cv.setPointerCapture(id)}catch(_){}T(0,e);sound();e.preventDefault()},{passive:false});
+addEventListener('pointerdown',e=>{if(!up||id!==null||onApp(e))return;id=e.pointerId;try{cv.setPointerCapture(id)}catch(_){}T(0,e);sound();e.preventDefault()},{passive:false});
 addEventListener('pointermove',e=>{if(e.pointerId!==id)return;const c=e.getCoalescedEvents?e.getCoalescedEvents():[];if(c.length)for(const m of c)T(1,m);else T(1,e)});
 addEventListener('pointerup',e=>{if(e.pointerId!==id)return;id=null;T(2,e);sound()});
 addEventListener('pointercancel',e=>{if(e.pointerId!==id)return;id=null;T(3,e)});
-for(const n of['contextmenu','gesturestart','touchstart'])addEventListener(n,e=>e.preventDefault(),{passive:false});
+for(const n of['contextmenu','gesturestart','touchstart'])addEventListener(n,e=>{if(!onApp(e))e.preventDefault()},{passive:false});
 addEventListener('wheel',e=>{if(up)Module._webWheel((e.deltaMode?e.deltaY*24:e.deltaY)*R)},{passive:true});
 const K={ArrowLeft:1,KeyA:1,ArrowRight:2,KeyD:2,ArrowUp:3,KeyW:3,Space:3,ArrowDown:4,KeyS:4,Enter:5};
 addEventListener('keydown',e=>{if(!up)return;if(e.code==='Escape'){Module._webBack();return}if(!e.metaKey&&!e.ctrlKey&&Module._webType(e.key==='Backspace'?8:e.key==='Enter'?13:e.key.length===1?e.key.charCodeAt(0):0)){e.preventDefault();return}const k=K[e.code];if(!k)return;e.preventDefault();if(!e.repeat){Module._webKey(k);sound()}});
