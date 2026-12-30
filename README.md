@@ -1,6 +1,6 @@
 # ParkLoop
 
-A New Year's gift from Punit to all friends: a one-thumb rhythm runner from park to park, in 44 cities, from Berlin, Ravne and Tulcán to Mumbai, Xi'an and San Francisco. The streets are full of gifts, two special things from every city. Play it: https://parkloop.fun
+A New Year's gift from Punit to all friends: a one-thumb rhythm runner from park to park, in 46 cities, from Berlin, Hamburg, Gubin and Tulcán to Mumbai, Xi'an and San Francisco. The streets are full of gifts, two special things from every city. Play it: https://parkloop.fun
 
 Android app, smoother than the browser: https://github.com/punitvthakkar/parkloop/releases/latest/download/parkloop.apk
 
