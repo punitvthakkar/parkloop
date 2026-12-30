@@ -13,23 +13,26 @@ canvas.on{opacity:1}
 #sp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 8%;clip-path:inset(100% 0 0 0);transition:clip-path .45s cubic-bezier(.3,.8,.3,1)}
 #sp img.on{clip-path:inset(0)}
 #sp::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,#1a1022d9 55%)}
-#card{position:absolute;z-index:1;left:24px;right:24px;bottom:calc(28px + env(safe-area-inset-bottom))}
-#tip{font-size:19px;min-height:48px;display:flex;align-items:end;margin-bottom:26px;text-wrap:balance}
-#way{position:relative;height:12px;border-radius:9px;background:#fff1cf;box-shadow:0 0 0 3px #1a1022}
-#bar{height:100%;width:0;border-radius:9px;background:#ffb52e;transition:width .25s linear}
-#way svg{position:absolute;bottom:1px;width:26px;height:28px;margin-left:-13px;transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .35s}
-#way svg.got{transform:translateY(-26px) scale(.4);opacity:0}
-#row{display:flex;justify-content:space-between;gap:12px;margin-top:14px;font-variant-numeric:tabular-nums}
-#money{color:#ffd23e;white-space:nowrap}
-#num{opacity:.85;font-weight:700}
-#app{display:none;margin:0 0 20px;padding:12px 18px;border-radius:16px;background:#ffb52e;color:#1a1022;box-shadow:0 0 0 3px #1a1022,0 6px 0 #1a1022;text-decoration:none;font-size:18px;touch-action:manipulation}
-#app small{display:block;font-size:14px;font-weight:700;opacity:.8}
-.droid #app{display:block}
-@media (prefers-reduced-motion:reduce){#sp img,#way svg,#bar{transition:none}}
+#card{position:absolute;z-index:1;left:20px;right:20px;bottom:calc(34px + env(safe-area-inset-bottom));text-align:center}
+#gifts{display:flex;justify-content:center;gap:4px}
+#gifts svg{flex:1;min-width:0;max-width:58px;overflow:visible}
+#gifts g{transform-box:fill-box;transform-origin:50% 100%}
+#gifts .in{transform:translateY(16px) scale(0)}
+#gifts .next{animation:wig .9s ease-in-out infinite;transform-origin:50% 100%}
+#gifts .got .lid{transform:translate(-12px,-40px) rotate(-80deg);opacity:0;transition:transform .5s ease-out,opacity .5s ease-in}
+#gifts .got .in{transform:translateY(10px) scale(1.12);transition:transform .5s cubic-bezier(.3,1.9,.5,1) .05s}
+#gifts .got{animation:hop .4s ease-out}
+@keyframes wig{0%,60%,100%{transform:none}68%,84%{transform:rotate(-7deg)}76%,92%{transform:rotate(7deg)}}
+@keyframes hop{40%{transform:translateY(-9px) scale(1.08)}}
+#num{margin-top:12px;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums;text-shadow:0 2px 0 #1a1022}
+#num.no{font-size:19px}
+#app{display:none;margin:0 auto 26px;padding:13px 22px;width:max-content;max-width:100%;border-radius:16px;background:#ffb52e;color:#1a1022;box-shadow:0 0 0 3px #1a1022,0 6px 0 #1a1022;text-decoration:none;font-size:18px;touch-action:manipulation}
+.droid #app{display:inline-block}
+@media (prefers-reduced-motion:reduce){#sp img,#gifts *{transition:none!important;animation:none!important}}
 #no{position:fixed;inset:0;display:none;place-items:center;color:#ffe9c4;font:600 18px system-ui;text-align:center;padding:32px}
 #pad{position:fixed;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);visibility:hidden}
 </style></head><body>
-<canvas id="canvas" tabindex="0"></canvas><div id="sp" role="progressbar" aria-label="Loading"><div id="card"><a id="app">Get the Android app<small>Smoother than in the browser. 138 MB</small></a><div id="tip"></div><div id="way"><div id="bar"></div></div><div id="row"><span><span id="what">Loading the streets</span> <span id="num"></span></span><span id="money">0 gifts</span></div></div></div><div id="no">This browser has no WebGL 2.</div><div id="pad"></div>
+<canvas id="canvas" tabindex="0"></canvas><div id="sp" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0"><div id="card"><a id="app">Get the Android app</a><div id="gifts"></div><div id="num">0 / 8</div></div></div><div id="no">This browser has no WebGL 2.</div><div id="pad"></div>
 <script>
 const cv=document.getElementById('canvas'),pad=document.getElementById('pad');let R=1,Q=1,up=false,box;
 // the real rate of the screen, measured while the page still has nothing to draw: middle value of the last 40 refreshes, in seconds
@@ -41,20 +44,23 @@ window.webApp=()=>{location.href=APK};document.getElementById('app').href=APK;co
 window.webQuality=q=>{Q=q;gameSize()};
 window.webCopy=t=>{const old=()=>{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove();cv.focus()};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).catch(old);else old()};
 if(location.protocol!=='file:'){const u=location.origin+location.pathname.replace(/[^/]*$/,''),l=document.createElement('link');l.rel='manifest';l.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify({name:'ParkLoop',short_name:'ParkLoop',id:u,start_url:u,scope:u,display:'fullscreen',orientation:'portrait',background_color:'#14100c',theme_color:'#14100c',icons:[{src:u+'icon.png',sizes:'512x512',type:'image/png',purpose:'any maskable'}]}));document.head.append(l)}
-// the start screen: the game's own street, in the next style with every present on the way. s0 to s7.webp come from tools/splash.sh
-const $=i=>document.getElementById(i),sp=$('sp'),tips=['Drag sideways to change lanes','Flick up to jump, down to roll','Every gift is a note of the music','Swipe up at home for another style'];
-let spP=0,spN=0,spT=0,spImg=[];const spOk=()=>sp&&!sp.classList.contains('off');
-for(let i=0;i<8;i++){const m=new Image();m.alt='';m.decoding='async';m.fetchPriority=i?'low':'high';m.onload=()=>{m.ok=1;if(!i)m.classList.add('on')};m.src='s'+i+'.webp';sp.insertBefore(m,$('card'));spImg.push(m);
-$('way').insertAdjacentHTML('beforeend','<svg viewBox="0 0 26 28" style="left:'+(i+1)*12+'%"><g stroke="#1a1022" stroke-width="2" stroke-linejoin="round"><path d="M13 9C9 1 2 2 4 6c1 2 5 3 9 3zM13 9c4-8 11-7 9-3-1 2-5 3-9 3z" fill="#fff1cf"/><path d="M3 13h20v13H3z" fill="'+['#e8412f','#2f9a55','#2f6bff','#ff5fa2'][i&3]+'"/><path d="M1.500 9h23v5h-23z" fill="'+['#ff5a45','#3fb86b','#4f86ff','#ff7db5'][i&3]+'"/></g><path d="M11 10h4v15h-4z" fill="#fff1cf"/></svg>')}
-const spB=[...$('way').children].slice(1);$('tip').textContent=tips[0];
-function spShow(p){spP=Math.max(spP,p);$('bar').style.width=spP*100+'%';sp.setAttribute('aria-valuenow',Math.round(spP*100));const n=spB.filter((b,i)=>spP*100>=(i+1)*12).length;spB.forEach((b,i)=>b.classList.toggle('got',i<n));$('money').textContent=n+(n==1?' gift':' gifts')}
-const spI=setInterval(()=>{if(!spOk())return clearInterval(spI);spT++;if(spT%7==0)$('tip').textContent=tips[spT/7%tips.length];const w=Math.min(7,spP*8|0);if(spN<w&&spImg[spN+1].ok)spImg[++spN].classList.add('on')},500);
-const spFail=()=>{if(!spOk()||up)return;$('what').textContent='The game did not load. Tap to try again.';$('num').textContent='';sp.onclick=()=>location.reload()};
+// the start screen: eight presents, unwrapped one after another. Each one stands for something that is really done: 1 to 6 the download, 7 the game has started, 8 it is ready to play.
+// The server packs the download and the browser counts it unpacked, so the real size comes from build_web.sh, not from the server. s0 to s7.webp come from tools/splash.sh
+const DATA=+'20999711'||21e6,$=i=>document.getElementById(i),sp=$('sp'),spOk=()=>sp&&!sp.classList.contains('off');
+let spWant=0,spHave=0,spImg=[];
+for(let i=0;i<8;i++){const m=new Image();m.alt='';m.decoding='async';m.fetchPriority=i?'low':'high';m.onload=()=>{m.ok=1;if(i<=spHave)m.classList.add('on')};m.src='s'+i+'.webp';sp.insertBefore(m,$('card'));spImg.push(m);
+const k=' stroke="#1a1022" stroke-width="2.200" stroke-linejoin="round"',c=[['#e8412f','#ff5a45'],['#2f9a55','#3fb86b'],['#2f6bff','#4f86ff'],['#ff5fa2','#ff7db5']][i&3],
+p=['<path d="M20 2l4 8 9 1-6.500 6 2 9-8.500-4.500L11.500 26l2-9L7 11l9-1z" fill="#ffd23e"'+k+'/>','<circle cx="20" cy="14" r="11" fill="#cfe4f2"'+k+'/><path d="M9.500 11h21M9.500 17h21M16 3.500q-4 10 0 21M24 3.500q4 10 0 21" fill="none" stroke="#1a1022" stroke-width="1.200"/><path d="M13 8l4-1v4h-4z" fill="#fff"/>','<path d="M20 26C4 15 8 3 15 4q4 .5 5 4 1-3.500 5-4c7-1 11 11-5 22z" fill="#ff4f7b"'+k+'/>','<path d="M8 12q12-9 24 0l-3 14H11z" fill="#f2c27a"'+k+'/><path d="M9 12q2-6 5-3 2-5 6-2 4-3 6 2 4-2 5 3-11 4-22 0z" fill="#6fbf4a"'+k+'/><path d="M14 11q2-4 4 0M22 11q2-4 4 0" stroke="#c8452f" stroke-width="2.500" fill="none"/>'][i&3];
+$('gifts').insertAdjacentHTML('beforeend','<svg viewBox="0 0 40 58"><g class="in">'+p+'</g><path d="M6 34h28v20H6z" fill="'+c[0]+'"'+k+'/><path d="M17 34h6v20h-6z" fill="#fff1cf"/><g class="lid"><path d="M20 27c-5-9-14-7-11-2 1 2 6 3 11 3zM20 27c5-9 14-7 11-2-1 2-6 3-11 3z" fill="#fff1cf"'+k+'/><path d="M4 28h32v7H4z" fill="'+c[1]+'"'+k+'/><path d="M17 29h6v5h-6z" fill="#fff1cf"/></g></svg>')}
+const spB=[...$('gifts').children];spB[0].classList.add('next');
+const spI=setInterval(()=>{if(spHave>=spWant)return;spB[spHave].classList.remove('next');spB[spHave++].classList.add('got');$('num').textContent=spHave+' / 8';sp.setAttribute('aria-valuenow',spHave);
+if(spHave<8){spB[spHave].classList.add('next');if(spImg[spHave].ok)spImg[spHave].classList.add('on')}else{clearInterval(spI);setTimeout(()=>{cv.classList.add('on');sp.classList.add('off');setTimeout(()=>sp.remove(),450)},380)}},130);
+const spDone=n=>{spWant=Math.max(spWant,n)};
+const spFail=()=>{if(!spOk()||up)return;$('num').textContent='The game did not load. Tap to try again.';$('num').className='no';sp.onclick=()=>location.reload()};
 addEventListener('unhandledrejection',spFail);addEventListener('error',spFail);
-window.gameStep=(n,all)=>{$('what').textContent='Getting the styles ready';$('num').textContent=n+' of '+all;spShow(.8+.2*n/all)};
-window.gameReady=()=>{spShow(1);cv.classList.add('on');sp.classList.add('off');setTimeout(()=>sp.remove(),450)};
-window.gameFail=()=>{sp.remove();document.getElementById('no').style.display='grid'};
-var Module={canvas:cv,setStatus(t){const m=/\((\d+)\/(\d+)\)/.exec(t);if(!m||!spOk())return;const M=x=>(x/1048576).toFixed(1);$('num').textContent=M(m[1])+' of '+M(m[2])+' MB';spShow(.8*m[1]/m[2])},onRuntimeInitialized(){up=true}};
+window.gameReady=()=>spDone(8);
+window.gameFail=()=>{clearInterval(spI);sp.remove();document.getElementById('no').style.display='grid'};
+var Module={canvas:cv,setStatus(t){const m=/\((\d+)\/\d+\)/.exec(t);if(m)spDone(Math.min(6,Math.floor(6*m[1]/DATA+.001)))},onRuntimeInitialized(){up=true;spDone(7)}};
 addEventListener('resize',()=>up&&gameSize());
 let id=null;const T=(k,e)=>Module._webTouch(k,(e.clientX-box.left)*R,(e.clientY-box.top)*R,e.timeStamp/1000);
 document.body.style.touchAction='none';
