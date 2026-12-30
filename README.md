@@ -1,6 +1,6 @@
 # ParkLoop
 
-A one-thumb rhythm runner from park to park, in 25 cities, from Berlin, London and Pistoia to Mumbai, Sydney and San Francisco. Play it: https://parkloop.fun
+A one-thumb rhythm runner from park to park, in 38 cities, from Berlin, London and Pistoia to Mumbai, Sydney and San Francisco. Play it: https://parkloop.fun
 
 Android app, smoother than the browser: https://github.com/punitvthakkar/parkloop/releases/latest/download/parkloop.apk
 
