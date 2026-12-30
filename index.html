@@ -58,12 +58,15 @@ var Module={canvas:cv,setStatus(t){const m=/\((\d+)\/(\d+)\)/.exec(t);if(!m||!sp
 addEventListener('resize',()=>up&&gameSize());
 let id=null;const T=(k,e)=>Module._webTouch(k,(e.clientX-box.left)*R,(e.clientY-box.top)*R,e.timeStamp/1000);
 document.body.style.touchAction='none';
-addEventListener('pointerdown',e=>{if(!up||id!==null||onApp(e))return;id=e.pointerId;try{cv.setPointerCapture(id)}catch(_){}T(0,e);sound();e.preventDefault()},{passive:false});
-addEventListener('pointermove',e=>{if(e.pointerId!==id)return;const c=e.getCoalescedEvents?e.getCoalescedEvents():[];if(c.length)for(const m of c)T(1,m);else T(1,e)});
-addEventListener('pointerup',e=>{if(e.pointerId!==id)return;id=null;T(2,e);sound()});
-addEventListener('pointercancel',e=>{if(e.pointerId!==id)return;id=null;T(3,e)});
+// two fingers on the planet: closer or further away
+const F=new Map(),D=()=>{const[a,b]=[...F.values()];return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)};let pz=0;
+addEventListener('pointerdown',e=>{if(!up||onApp(e))return;F.set(e.pointerId,e);if(F.size===2&&Module._webZoom(1)){if(id!==null)T(3,e);id=null;pz=D();return}if(id!==null||pz)return;id=e.pointerId;try{cv.setPointerCapture(id)}catch(_){}T(0,e);sound();e.preventDefault()},{passive:false});
+addEventListener('pointermove',e=>{if(F.has(e.pointerId))F.set(e.pointerId,e);if(pz){if(F.size===2){const d=D();if(d>0){Module._webZoom(d/pz);pz=d}}return}if(e.pointerId!==id)return;const c=e.getCoalescedEvents?e.getCoalescedEvents():[];if(c.length)for(const m of c)T(1,m);else T(1,e)});
+const off=e=>{F.delete(e.pointerId);if(!F.size)pz=0};
+addEventListener('pointerup',e=>{off(e);if(e.pointerId!==id)return;id=null;T(2,e);sound()});
+addEventListener('pointercancel',e=>{off(e);if(e.pointerId!==id)return;id=null;T(3,e)});
 for(const n of['contextmenu','gesturestart','touchstart'])addEventListener(n,e=>{if(!onApp(e))e.preventDefault()},{passive:false});
-addEventListener('wheel',e=>{if(up)Module._webWheel((e.deltaMode?e.deltaY*24:e.deltaY)*R)},{passive:true});
+addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault();if(up)Module._webWheel((e.deltaMode?e.deltaY*24:e.deltaY)*(e.ctrlKey?5:1)*R)},{passive:false});
 const K={ArrowLeft:1,KeyA:1,ArrowRight:2,KeyD:2,ArrowUp:3,KeyW:3,Space:3,ArrowDown:4,KeyS:4,Enter:5};
 addEventListener('keydown',e=>{if(!up)return;if(e.code==='Escape'){Module._webBack();return}if(!e.metaKey&&!e.ctrlKey&&Module._webType(e.key==='Backspace'?8:e.key==='Enter'?13:e.key.length===1?e.key.charCodeAt(0):0)){e.preventDefault();return}const k=K[e.code];if(!k)return;e.preventDefault();if(!e.repeat){Module._webKey(k);sound()}});
 const vis=()=>{if(!up)return;const v=!document.hidden;Module._webVisible(v?1:0);if(ac)v?ac.resume():ac.suspend()};
