@@ -17,7 +17,7 @@ canvas.on{opacity:1}
 #tip{font-size:19px;min-height:48px;display:flex;align-items:end;margin-bottom:26px;text-wrap:balance}
 #way{position:relative;height:12px;border-radius:9px;background:#fff1cf;box-shadow:0 0 0 3px #1a1022}
 #bar{height:100%;width:0;border-radius:9px;background:#ffb52e;transition:width .25s linear}
-#way svg{position:absolute;bottom:1px;width:15px;height:34px;margin-left:-8px;transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .35s}
+#way svg{position:absolute;bottom:1px;width:26px;height:28px;margin-left:-13px;transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .35s}
 #way svg.got{transform:translateY(-26px) scale(.4);opacity:0}
 #row{display:flex;justify-content:space-between;gap:12px;margin-top:14px;font-variant-numeric:tabular-nums}
 #money{color:#ffd23e;white-space:nowrap}
@@ -29,7 +29,7 @@ canvas.on{opacity:1}
 #no{position:fixed;inset:0;display:none;place-items:center;color:#ffe9c4;font:600 18px system-ui;text-align:center;padding:32px}
 #pad{position:fixed;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);visibility:hidden}
 </style></head><body>
-<canvas id="canvas" tabindex="0"></canvas><div id="sp" role="progressbar" aria-label="Loading"><div id="card"><a id="app">Get the Android app<small>Smoother than in the browser. 120 MB</small></a><div id="tip"></div><div id="way"><div id="bar"></div></div><div id="row"><span><span id="what">Loading the streets</span> <span id="num"></span></span><span id="money">0,00 €</span></div></div></div><div id="no">This browser has no WebGL 2.</div><div id="pad"></div>
+<canvas id="canvas" tabindex="0"></canvas><div id="sp" role="progressbar" aria-label="Loading"><div id="card"><a id="app">Get the Android app<small>Smoother than in the browser. 138 MB</small></a><div id="tip"></div><div id="way"><div id="bar"></div></div><div id="row"><span><span id="what">Loading the streets</span> <span id="num"></span></span><span id="money">0 gifts</span></div></div></div><div id="no">This browser has no WebGL 2.</div><div id="pad"></div>
 <script>
 const cv=document.getElementById('canvas'),pad=document.getElementById('pad');let R=1,Q=1,up=false,box;
 // the real rate of the screen, measured while the page still has nothing to draw: middle value of the last 40 refreshes, in seconds
@@ -41,13 +41,13 @@ window.webApp=()=>{location.href=APK};document.getElementById('app').href=APK;co
 window.webQuality=q=>{Q=q;gameSize()};
 window.webCopy=t=>{const old=()=>{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove();cv.focus()};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).catch(old);else old()};
 if(location.protocol!=='file:'){const u=location.origin+location.pathname.replace(/[^/]*$/,''),l=document.createElement('link');l.rel='manifest';l.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify({name:'ParkLoop',short_name:'ParkLoop',id:u,start_url:u,scope:u,display:'fullscreen',orientation:'portrait',background_color:'#14100c',theme_color:'#14100c',icons:[{src:u+'icon.png',sizes:'512x512',type:'image/png',purpose:'any maskable'}]}));document.head.append(l)}
-// the start screen: the game's own street, in the next style with every bottle on the way. s0 to s7.webp come from tools/splash.sh
-const $=i=>document.getElementById(i),sp=$('sp'),tips=['Drag sideways to change lanes','Flick up to jump, down to roll','Every bottle is a note of the music','Swipe up at home for another style'];
+// the start screen: the game's own street, in the next style with every present on the way. s0 to s7.webp come from tools/splash.sh
+const $=i=>document.getElementById(i),sp=$('sp'),tips=['Drag sideways to change lanes','Flick up to jump, down to roll','Every gift is a note of the music','Swipe up at home for another style'];
 let spP=0,spN=0,spT=0,spImg=[];const spOk=()=>sp&&!sp.classList.contains('off');
 for(let i=0;i<8;i++){const m=new Image();m.alt='';m.decoding='async';m.fetchPriority=i?'low':'high';m.onload=()=>{m.ok=1;if(!i)m.classList.add('on')};m.src='s'+i+'.webp';sp.insertBefore(m,$('card'));spImg.push(m);
-$('way').insertAdjacentHTML('beforeend','<svg viewBox="0 0 15 34" style="left:'+(i+1)*12+'%"><path d="M5 2h5v8c0 3 3.500 4 3.500 8v12q0 2.500-2.500 2.500H4Q1.500 32.500 1.500 30V18c0-4 3.500-5 3.500-8z" fill="'+(i&1?'#8a4a22':'#2f9a55')+'" stroke="#1a1022" stroke-width="2"/><path d="M2.500 19h10v7h-10z" fill="#fff1cf"/></svg>')}
+$('way').insertAdjacentHTML('beforeend','<svg viewBox="0 0 26 28" style="left:'+(i+1)*12+'%"><g stroke="#1a1022" stroke-width="2" stroke-linejoin="round"><path d="M13 9C9 1 2 2 4 6c1 2 5 3 9 3zM13 9c4-8 11-7 9-3-1 2-5 3-9 3z" fill="#fff1cf"/><path d="M3 13h20v13H3z" fill="'+['#e8412f','#2f9a55','#2f6bff','#ff5fa2'][i&3]+'"/><path d="M1.500 9h23v5h-23z" fill="'+['#ff5a45','#3fb86b','#4f86ff','#ff7db5'][i&3]+'"/></g><path d="M11 10h4v15h-4z" fill="#fff1cf"/></svg>')}
 const spB=[...$('way').children].slice(1);$('tip').textContent=tips[0];
-function spShow(p){spP=Math.max(spP,p);$('bar').style.width=spP*100+'%';sp.setAttribute('aria-valuenow',Math.round(spP*100));const n=spB.filter((b,i)=>spP*100>=(i+1)*12).length;spB.forEach((b,i)=>b.classList.toggle('got',i<n));$('money').textContent=(n*.25).toFixed(2).replace('.',',')+' €'}
+function spShow(p){spP=Math.max(spP,p);$('bar').style.width=spP*100+'%';sp.setAttribute('aria-valuenow',Math.round(spP*100));const n=spB.filter((b,i)=>spP*100>=(i+1)*12).length;spB.forEach((b,i)=>b.classList.toggle('got',i<n));$('money').textContent=n+(n==1?' gift':' gifts')}
 const spI=setInterval(()=>{if(!spOk())return clearInterval(spI);spT++;if(spT%7==0)$('tip').textContent=tips[spT/7%tips.length];const w=Math.min(7,spP*8|0);if(spN<w&&spImg[spN+1].ok)spImg[++spN].classList.add('on')},500);
 const spFail=()=>{if(!spOk()||up)return;$('what').textContent='The game did not load. Tap to try again.';$('num').textContent='';sp.onclick=()=>location.reload()};
 addEventListener('unhandledrejection',spFail);addEventListener('error',spFail);
