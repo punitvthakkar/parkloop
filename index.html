@@ -46,7 +46,7 @@ window.webCopy=t=>{const old=()=>{const a=document.createElement('textarea');a.v
 if(location.protocol!=='file:'){const u=location.origin+location.pathname.replace(/[^/]*$/,''),l=document.createElement('link');l.rel='manifest';l.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify({name:'ParkLoop',short_name:'ParkLoop',id:u,start_url:u,scope:u,display:'fullscreen',orientation:'portrait',background_color:'#14100c',theme_color:'#14100c',icons:[{src:u+'icon.png',sizes:'512x512',type:'image/png',purpose:'any maskable'}]}));document.head.append(l)}
 // the start screen: eight presents, unwrapped one after another. Each one stands for something that is really done: 1 to 6 the download, 7 the game has started, 8 it is ready to play.
 // The server packs the download and the browser counts it unpacked, so the real size comes from build_web.sh, not from the server. s0 to s7.webp come from tools/splash.sh
-const DATA=+'20999711'||21e6,$=i=>document.getElementById(i),sp=$('sp'),spOk=()=>sp&&!sp.classList.contains('off');
+const DATA=+'20999027'||21e6,$=i=>document.getElementById(i),sp=$('sp'),spOk=()=>sp&&!sp.classList.contains('off');
 let spWant=0,spHave=0,spImg=[];
 for(let i=0;i<8;i++){const m=new Image();m.alt='';m.decoding='async';m.fetchPriority=i?'low':'high';m.onload=()=>{m.ok=1;if(i<=spHave)m.classList.add('on')};m.src='s'+i+'.webp';sp.insertBefore(m,$('card'));spImg.push(m);
 const k=' stroke="#1a1022" stroke-width="2.200" stroke-linejoin="round"',c=[['#e8412f','#ff5a45'],['#2f9a55','#3fb86b'],['#2f6bff','#4f86ff'],['#ff5fa2','#ff7db5']][i&3],
