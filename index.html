@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>ParkLoop</title>
+<html lang="en"><head><meta charset="utf-8"><title>Parkloop</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#14100c">
-<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="ParkLoop">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Parkloop">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <style>
 html,body{margin:0;height:100%;background:#14100c;overflow:hidden;overscroll-behavior:none}
@@ -32,7 +32,7 @@ canvas.on{opacity:1}
 #no{position:fixed;inset:0;display:none;place-items:center;color:#ffe9c4;font:600 18px system-ui;text-align:center;padding:32px}
 #pad{position:fixed;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);visibility:hidden}
 </style></head><body>
-<canvas id="canvas" tabindex="0"></canvas><div id="sp" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0"><div id="card"><a id="app">Get the Android app</a><div id="gifts"></div><div id="num">0 / 8</div></div></div><div id="no">This browser has no WebGL 2.</div><div id="pad"></div>
+<canvas id="canvas" tabindex="0"></canvas><div id="sp" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0"><div id="card"><a id="app">Get the Android app</a><div id="gifts"></div><div id="num">Loading assets 0/8</div></div></div><div id="no">This browser has no WebGL 2. Sadly this game cannot run on your browser :( . Please text me and we can find a fix!</div><div id="pad"></div>
 <script>
 const cv=document.getElementById('canvas'),pad=document.getElementById('pad');let R=1,Q=1,up=false,box;
 // the real rate of the screen, measured while the page still has nothing to draw: middle value of the last 40 refreshes, in seconds
@@ -45,7 +45,7 @@ const APK='https://github.com/punitvthakkar/parkloop/releases/latest/download/pa
 window.webApp=()=>{location.href=APK};document.getElementById('app').href=APK;const onApp=e=>e.target&&e.target.closest&&e.target.closest('#app');
 window.webQuality=q=>{Q=q;gameSize()};
 window.webCopy=t=>{const old=()=>{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove();cv.focus()};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).catch(old);else old()};
-if(location.protocol!=='file:'){const u=location.origin+location.pathname.replace(/[^/]*$/,''),l=document.createElement('link');l.rel='manifest';l.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify({name:'ParkLoop',short_name:'ParkLoop',id:u,start_url:u,scope:u,display:'fullscreen',orientation:'portrait',background_color:'#14100c',theme_color:'#14100c',icons:[{src:u+'icon.png',sizes:'512x512',type:'image/png',purpose:'any maskable'}]}));document.head.append(l)}
+if(location.protocol!=='file:'){const u=location.origin+location.pathname.replace(/[^/]*$/,''),l=document.createElement('link');l.rel='manifest';l.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify({name:'Parkloop',short_name:'Parkloop',id:u,start_url:u,scope:u,display:'fullscreen',orientation:'portrait',background_color:'#14100c',theme_color:'#14100c',icons:[{src:u+'icon.png',sizes:'512x512',type:'image/png',purpose:'any maskable'}]}));document.head.append(l)}
 // the start screen: eight presents, unwrapped one after another. Each one stands for something that is really done: 1 to 6 the download, 7 the game has started, 8 it is ready to play.
 // The server packs the download and the browser counts it unpacked, so the real size comes from build_web.sh, not from the server. s0 to s7.webp come from tools/splash.sh
 const DATA=+'23234991'||21e6,$=i=>document.getElementById(i),sp=$('sp'),spOk=()=>sp&&!sp.classList.contains('off');
@@ -55,10 +55,10 @@ const k=' stroke="#1a1022" stroke-width="2.200" stroke-linejoin="round"',c=[['#e
 p=['<path d="M20 2l4 8 9 1-6.500 6 2 9-8.500-4.500L11.500 26l2-9L7 11l9-1z" fill="#ffd23e"'+k+'/>','<circle cx="20" cy="14" r="11" fill="#cfe4f2"'+k+'/><path d="M9.500 11h21M9.500 17h21M16 3.500q-4 10 0 21M24 3.500q4 10 0 21" fill="none" stroke="#1a1022" stroke-width="1.200"/><path d="M13 8l4-1v4h-4z" fill="#fff"/>','<path d="M20 26C4 15 8 3 15 4q4 .5 5 4 1-3.500 5-4c7-1 11 11-5 22z" fill="#ff4f7b"'+k+'/>','<path d="M8 12q12-9 24 0l-3 14H11z" fill="#f2c27a"'+k+'/><path d="M9 12q2-6 5-3 2-5 6-2 4-3 6 2 4-2 5 3-11 4-22 0z" fill="#6fbf4a"'+k+'/><path d="M14 11q2-4 4 0M22 11q2-4 4 0" stroke="#c8452f" stroke-width="2.500" fill="none"/>'][i&3];
 $('gifts').insertAdjacentHTML('beforeend','<svg viewBox="0 0 40 58"><g class="in">'+p+'</g><path d="M6 34h28v20H6z" fill="'+c[0]+'"'+k+'/><path d="M17 34h6v20h-6z" fill="#fff1cf"/><g class="lid"><path d="M20 27c-5-9-14-7-11-2 1 2 6 3 11 3zM20 27c5-9 14-7 11-2-1 2-6 3-11 3z" fill="#fff1cf"'+k+'/><path d="M4 28h32v7H4z" fill="'+c[1]+'"'+k+'/><path d="M17 29h6v5h-6z" fill="#fff1cf"/></g></svg>')}
 const spB=[...$('gifts').children];spB[0].classList.add('next');
-const spI=setInterval(()=>{if(spHave>=spWant)return;spB[spHave].classList.remove('next');spB[spHave++].classList.add('got');$('num').textContent=spHave+' / 8';sp.setAttribute('aria-valuenow',spHave);
+const spI=setInterval(()=>{if(spHave>=spWant)return;spB[spHave].classList.remove('next');spB[spHave++].classList.add('got');$('num').textContent='Loading assets '+spHave+'/8';sp.setAttribute('aria-valuenow',spHave);
 if(spHave<8){spB[spHave].classList.add('next');if(spImg[spHave].ok)spImg[spHave].classList.add('on')}else{clearInterval(spI);setTimeout(()=>{cv.classList.add('on');sp.classList.add('off');setTimeout(()=>sp.remove(),450)},380)}},130);
 const spDone=n=>{spWant=Math.max(spWant,n)};
-const spFail=()=>{if(!spOk()||up)return;$('num').textContent='The game did not load. Tap to try again.';$('num').className='no';sp.onclick=()=>location.reload()};
+const spFail=()=>{if(!spOk()||up)return;$('num').textContent='Oops! The game did not load. Tap to try again.';$('num').className='no';sp.onclick=()=>location.reload()};
 addEventListener('unhandledrejection',spFail);addEventListener('error',spFail);
 window.gameReady=()=>spDone(8);
 window.gameFail=()=>{clearInterval(spI);sp.remove();document.getElementById('no').style.display='grid'};
